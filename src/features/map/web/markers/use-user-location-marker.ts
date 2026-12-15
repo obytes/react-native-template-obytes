@@ -89,6 +89,8 @@ export const useUserLocationMarker = (
 
     // Request orientation permission (iOS 13+)
     const requestOrientationPermission = async () => {
+      // Some browsers (desktop Firefox, insecure contexts) have no DeviceOrientationEvent.
+      if (typeof DeviceOrientationEvent === 'undefined') return;
       if (
         typeof (DeviceOrientationEvent as any).requestPermission === 'function'
       ) {
