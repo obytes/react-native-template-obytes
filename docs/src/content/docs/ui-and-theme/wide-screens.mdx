@@ -13,11 +13,11 @@ The starter's screens adapt to iPhone Duo, other foldables and tablets. Two thin
 - **The width changes while the app runs.** Folding or unfolding the device resizes your app, so layouts must react to the current width instead of reading it once.
 - **The status bar can be on the side.** On iPhone Duo, the clock and camera sit on the side of the screen when it is folded or unfolded in landscape. Top padding alone does not keep content clear of them.
 
-| iPhone Duo | App width | Status bar | Breakpoints that apply |
+| iPhone Duo | App width | Status bar | Variants that apply |
 | --- | --- | --- | --- |
-| Folded | Under 640 | Side | None |
-| Unfolded, portrait layout | About 669 | Top | `sm:` |
-| Unfolded, landscape layout | About 951 | Side | `sm:` and `md:` |
+| Folded | Under 600 | Side | None |
+| Unfolded, portrait layout | About 669 | Top | `wide:` |
+| Unfolded, landscape layout | About 951 | Side | `wide:` and `panes:` |
 
 ## What adapts out of the box
 
@@ -52,18 +52,23 @@ Do not use it for lists that should fill the screen, like the feed. Use `px-safe
 
 ## Change the layout by width
 
-For styles, use Tailwind breakpoints. They update when the device folds, unfolds or rotates.
+The starter adds two variants in `src/global.css`. They update when the device folds, unfolds or rotates:
 
-To put two halves side by side, add `landscape:` to the breakpoint. A tablet in portrait is also wider than `md:`, but it is tall, so stacked content fills it better:
+| Variant | Applies to | Use it for |
+| --- | --- | --- |
+| `wide:` | Windows from 600 wide, in both orientations | Spacing, sizes and grids |
+| `panes:` | Landscape windows from 700 wide | Two halves side by side |
+
+Use `panes:` to split a screen. A tablet in portrait is wide too, but it is tall, so splitting it leaves half the screen empty:
 
 ```tsx
-<View className="flex-1 md:landscape:flex-row">
-  <View className="flex-1 md:landscape:basis-1/2">{/* first half */}</View>
-  <View className="md:landscape:basis-1/2">{/* second half */}</View>
+<View className="flex-1 panes:flex-row">
+  <View className="flex-1 panes:basis-1/2">{/* first half */}</View>
+  <View className="panes:basis-1/2">{/* second half */}</View>
 </View>
 ```
 
-When a component needs a value in JavaScript, use `useIsWideScreen`. It switches at the same width as `sm:`:
+When a component needs a value in JavaScript, use `useIsWideScreen`. It switches at the same width as `wide:`:
 
 ```tsx
 import { useIsWideScreen } from '@/lib/hooks';
