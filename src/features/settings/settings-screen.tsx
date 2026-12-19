@@ -17,7 +17,7 @@ import { SettingsItem } from './components/settings-item';
 import { ThemeItem } from './components/theme-item';
 
 export function SettingsScreen() {
-  const signOut = useAuth.use.signOut();
+  const signOut = useAuth(state => state.signOut);
   const { theme } = useUniwind();
   const iconColor
     = theme === 'dark' ? colors.neutral[400] : colors.neutral[500];

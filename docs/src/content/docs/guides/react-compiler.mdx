@@ -42,6 +42,16 @@ Existing `useMemo` and `useCallback` calls keep working, so you do not have to r
 
 **Follow the Rules of React.** The compiler assumes your components follow the [Rules of React](https://react.dev/reference/rules): components and hooks are pure, props and state are not mutated, and hooks are called unconditionally. When a component breaks a rule, the compiler skips it and leaves it unoptimized instead of breaking it.
 
+**Call hooks by a name that starts with `use`.** The compiler recognizes hooks by name. It treats `useAuthStore.use.signOut()` as a normal function, because the last part is `signOut`, and caches the call. The hook is then skipped on the next render and React crashes with `Should have a queue. You are likely calling Hooks conditionally`. Call Zustand stores with a selector instead:
+
+```tsx
+// Crashes when the component re-renders
+const signOut = useAuthStore.use.signOut();
+
+// Safe
+const signOut = useAuthStore(state => state.signOut);
+```
+
 ## Linting
 
 `eslint-plugin-react-hooks` v7, included through the starter's ESLint config, contains the compiler's diagnostic rules. Code the compiler cannot optimize, such as reading a ref during render or mutating a value, shows up as a lint error. Keep `bun run lint` clean and the compiler can optimize every component.

@@ -11,7 +11,7 @@ import { useAuthStore as useAuth } from '@/features/auth/use-auth-store';
 import { useIsFirstTime } from '@/lib/hooks/use-is-first-time';
 
 export default function TabLayout() {
-  const status = useAuth.use.status();
+  const status = useAuth(state => state.status);
   const [isFirstTime] = useIsFirstTime();
 
   if (isFirstTime) {
