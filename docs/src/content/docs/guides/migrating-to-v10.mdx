@@ -143,6 +143,8 @@ reloadAppAsync('Language changed');
 
 - **React Compiler**: run `bunx expo install babel-plugin-react-compiler` and set `experiments.reactCompiler: true` in `app.config.ts`. You can then remove `eslint-plugin-react-compiler`, because `eslint-plugin-react-hooks` v7 includes its rules. Before you enable it, replace every `useStore.use.name()` call with `useStore(state => state.name)` and remove the `createSelectors` helper from `src/lib/utils.ts`. The compiler does not recognize the old form as a hook, so it can crash the app. See [React Compiler](/guides/react-compiler/).
 - **Nitro Fetch**: run Axios on a native HTTP stack in release builds. See [Native Networking with Nitro Fetch](/guides/nitro-fetch/).
+- **iPhone Duo and wide screens**: copy `screen-content.tsx`, `use-is-wide-screen.tsx` and the `SafeAreaListener` setup from `src/app/_layout.tsx`, then wrap your forms and text screens in `ScreenContent`. See [iPhone Duo & Wide Screens](/ui-and-theme/wide-screens/).
+- **RTL native tabs**: if your app supports a right-to-left language, pass `direction` to `NativeTabs` as in `src/app/(app)/_layout.tsx`. iOS does not mirror the tabs otherwise.
 - **Argent**: let AI assistants drive simulators and emulators. See [AI Device Control](/recipes/argent-setup/).
 
 ## 9. Regenerate native projects and verify

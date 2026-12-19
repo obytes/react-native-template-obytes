@@ -118,6 +118,11 @@ export default defineConfig({
               link: '/ui-and-theme/components/',
             },
             {
+              label: 'iPhone Duo & Wide Screens',
+              link: '/ui-and-theme/wide-screens/',
+              badge: 'new',
+            },
+            {
               label: 'Forms',
               link: '/ui-and-theme/forms/',
             },
