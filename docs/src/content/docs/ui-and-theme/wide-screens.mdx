@@ -1,0 +1,118 @@
+---
+title: iPhone Duo & Wide Screens
+description: How the starter adapts to iPhone Duo, other foldables and tablets, and how to do the same in your screens
+head:
+  - tag: title
+    content: iPhone Duo & Wide Screens | React Native / Expo Starter
+---
+
+import CodeBlock from '../../../components/code.astro';
+
+The starter's screens adapt to iPhone Duo, other foldables and tablets. Two things make these devices different from a regular phone:
+
+- **The width changes while the app runs.** Folding or unfolding the device resizes your app, so layouts must react to the current width instead of reading it once.
+- **The status bar can be on the side.** On iPhone Duo, the clock and camera sit on the side of the screen when it is folded or unfolded in landscape. Top padding alone does not keep content clear of them.
+
+| iPhone Duo | App width | Status bar | Variants that apply |
+| --- | --- | --- | --- |
+| Folded | Under 600 | Side | None |
+| Unfolded, portrait layout | About 669 | Top | `wide:` |
+| Unfolded, landscape layout | About 951 | Side | `wide:` and `panes:` |
+
+## What adapts out of the box
+
+| Screen | Behavior on wide screens |
+| --- | --- |
+| Feed | Two columns |
+| Onboarding | Cover and text side by side in landscape, stacked in portrait |
+| Login, settings, post, add post | Content centered at a readable width |
+| Tabs | iOS moves the [native tabs](/guides/navigation/) to the side on iPhone Duo |
+
+## Keep content readable with ScreenContent
+
+Form fields, settings rows and text look wrong when they stretch across an unfolded screen. Wrap them in `ScreenContent`. It limits the width, centers the content and keeps it clear of a status bar on the side:
+
+```tsx
+import { ScreenContent, Text } from '@/components/ui';
+
+export function ProfileScreen() {
+  return (
+    <ScreenContent className="p-4">
+      <Text>Content</Text>
+    </ScreenContent>
+  );
+}
+```
+
+On a regular phone in portrait, it looks the same as a plain `View`.
+
+<CodeBlock file="src/components/ui/screen-content.tsx" />
+
+Do not use it for lists that should fill the screen, like the feed. Use `px-safe` there instead.
+
+## Change the layout by width
+
+The starter adds two variants in `src/global.css`. They update when the device folds, unfolds or rotates:
+
+| Variant | Applies to | Use it for |
+| --- | --- | --- |
+| `wide:` | Windows from 600 wide, in both orientations | Spacing, sizes and grids |
+| `panes:` | Landscape windows from 700 wide | Two halves side by side |
+
+Use `panes:` to split a screen. A tablet in portrait is wide too, but it is tall, so splitting it leaves half the screen empty:
+
+```tsx
+<View className="flex-1 panes:flex-row">
+  <View className="flex-1 panes:basis-1/2">{/* first half */}</View>
+  <View className="panes:basis-1/2">{/* second half */}</View>
+</View>
+```
+
+When a component needs a value in JavaScript, use `useIsWideScreen`. It switches at the same width as `wide:`:
+
+```tsx
+import { useIsWideScreen } from '@/lib/hooks';
+
+const isWideScreen = useIsWideScreen();
+
+<FlashList numColumns={isWideScreen ? 2 : 1} /* ... */ />;
+```
+
+:::caution
+Do not check for a device model, and do not call `Dimensions.get('window')` outside a component. Neither follows the device when it folds.
+:::
+
+## Safe areas on every side
+
+Use the safe area classes instead of fixed padding. They cover the side status bar too:
+
+- `px-safe`: left and right insets
+- `p-safe`: all four insets
+- `p-safe-or-4`: the inset on each side, but at least `4`
+
+These classes need the current insets. The root layout passes them to Uniwind with `SafeAreaListener`:
+
+<CodeBlock file="src/app/_layout.tsx" />
+
+The insets are swapped in right-to-left languages, because React Native also swaps left and right padding there. If you read `useSafeAreaInsets()` yourself and set `paddingLeft` or `paddingRight`, swap them the same way, or use the classes.
+
+## Test it
+
+Run the app on an iPhone Duo simulator:
+
+```bash
+bun ios --device "iPhone Duo"
+```
+
+Check each new screen:
+
+1. Folded, and unfolded in both orientations.
+2. While folding and unfolding with the screen open, so you see the layout switch.
+3. With the keyboard open, if the screen has inputs.
+4. In Arabic, because the status bar stays on the same side while your layout mirrors.
+
+Check on a tablet too, in portrait and landscape.
+
+:::note
+Known issue: in Arabic on iPhone Duo, the back arrow points left instead of right when the status bar is on the side.
+:::

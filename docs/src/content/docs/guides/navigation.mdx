@@ -18,8 +18,16 @@ Conventional React Native projects typically adopt a structure where a sole root
 
 The Demo app comes with a simple stack and tabs layout. Feel free to remove what is not working for you and add your own using the same approach as the existing ones.
 
-Here is a simple example of the tabs layout.
+The tabs use [native tabs](https://docs.expo.dev/router/advanced/native-tabs/), so iOS and Android draw their own tab bar. Icons are SF Symbols on iOS (`sf`) and Material Symbols on Android (`md`, which needs `expo-symbols`).
 
 <CodeBlock file="src/app/(app)/_layout.tsx" />
+
+Native tabs do not render a header. To give a tab a header, put its screens in a folder with their own `Stack`, like the Feed tab does.
+
+<CodeBlock file="src/app/(app)/(feed)/_layout.tsx" />
+
+:::note
+Since Expo SDK 56, `expo-router` no longer depends on React Navigation packages directly. Import navigation APIs such as `useIsFocused`, `ThemeProvider` or `DefaultTheme` from `expo-router` or `expo-router/react-navigation`, never from `@react-navigation/*`.
+:::
 
 Make sure to check the official docs for more information and examples about [expo-router](https://docs.expo.dev/router/introduction/).
