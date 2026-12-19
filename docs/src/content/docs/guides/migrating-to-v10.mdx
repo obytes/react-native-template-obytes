@@ -66,6 +66,7 @@ SDK 58 also changes Expo Router itself. These changes affect the starter:
 - On iOS 26 and newer, stack headers are transparent by default, so content starts underneath them. The starter keeps opaque headers with `<Stack screenOptions={{ headerTransparent: false }}>`.
 - In `src/app/+html.tsx`, call `useServerDocumentContext()` from `expo-router/html` and render its `headNodes` and `bodyNodes`. Without `bodyNodes`, the page never becomes interactive.
 - Tabs only show the screens declared in the layout.
+- The starter now uses `NativeTabs` from `expo-router/native-tabs` instead of the JavaScript `Tabs`. Install `expo-symbols` for the Android icons and rebuild the app. Native tabs have no header, so the Feed screen moved to `src/app/(app)/(feed)/` with its own `Stack`.
 
 See the [Expo Router migration guide](https://docs.expo.dev/router/migrate/sdk-57-to-58/) for the full list.
 

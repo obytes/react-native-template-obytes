@@ -48,8 +48,10 @@ If you open the new project in VSCode you will see the following structure:
       - title.tsx
 - app ## app routes and layouts (Expo Router)
   - (app)/
-    - \_layout.tsx
-    - index.tsx (re-exports FeedScreen)
+    - \_layout.tsx (native tabs)
+    - (feed)/
+      - \_layout.tsx (stack with the Feed header)
+      - index.tsx (re-exports FeedScreen)
     - settings.tsx (re-exports SettingsScreen)
     - style.tsx (re-exports StyleScreen)
   - feed/
