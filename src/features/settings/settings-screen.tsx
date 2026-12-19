@@ -1,9 +1,10 @@
-import Env from 'env';
+import Env from '@env';
 import { useUniwind } from 'uniwind';
 
 import {
   colors,
   FocusAwareStatusBar,
+  ScreenContent,
   ScrollView,
   Text,
   View,
@@ -17,7 +18,7 @@ import { SettingsItem } from './components/settings-item';
 import { ThemeItem } from './components/theme-item';
 
 export function SettingsScreen() {
-  const signOut = useAuth.use.signOut();
+  const signOut = useAuth(state => state.signOut);
   const { theme } = useUniwind();
   const iconColor
     = theme === 'dark' ? colors.neutral[400] : colors.neutral[500];
@@ -26,7 +27,7 @@ export function SettingsScreen() {
       <FocusAwareStatusBar />
 
       <ScrollView>
-        <View className="flex-1 px-4 pt-16">
+        <ScreenContent className="px-4 pt-16">
           <Text className="text-xl font-bold">
             {translate('settings.title')}
           </Text>
@@ -84,7 +85,7 @@ export function SettingsScreen() {
               <SettingsItem text="settings.logout" onPress={signOut} />
             </SettingsContainer>
           </View>
-        </View>
+        </ScreenContent>
       </ScrollView>
     </>
   );

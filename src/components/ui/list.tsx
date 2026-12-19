@@ -18,7 +18,7 @@ export const EmptyList = React.memo(({ isLoading }: Props) => {
         ? (
             <View>
               <NoData />
-              <Text className="pt-4 text-center">Sorry! No data found</Text>
+              <Text tx="common.no_data" className="pt-4 text-center" />
             </View>
           )
         : (

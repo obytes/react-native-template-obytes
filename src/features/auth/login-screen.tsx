@@ -8,7 +8,7 @@ import { useAuthStore } from './use-auth-store';
 
 export function LoginScreen() {
   const router = useRouter();
-  const signIn = useAuthStore.use.signIn();
+  const signIn = useAuthStore(state => state.signIn);
 
   const onSubmit: LoginFormProps['onSubmit'] = (data) => {
     console.log(data);
