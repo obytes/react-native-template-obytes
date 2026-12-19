@@ -22,7 +22,7 @@ export { ErrorBoundary } from 'expo-router';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const unstable_settings = {
-  initialRouteName: '(app)',
+  anchor: '(app)',
 };
 
 hydrateAuth();
@@ -49,7 +49,8 @@ export default function RootLayout() {
 
   return (
     <Providers onLayout={onLayoutRootView}>
-      <Stack>
+      {/* iOS 26+ headers are transparent by default since SDK 58. Keep them opaque so content starts below the header. */}
+      <Stack screenOptions={{ headerTransparent: false }}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />

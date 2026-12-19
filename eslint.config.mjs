@@ -161,6 +161,8 @@ export default antfu(
     plugins: { 'testing-library': testingLibrary },
     rules: {
       ...testingLibrary.configs.react.rules,
+      // fireEvent is async since React Native Testing Library 14
+      'testing-library/no-await-sync-events': 'off',
     },
   },
 );

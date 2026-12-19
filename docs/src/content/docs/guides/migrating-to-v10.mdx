@@ -1,12 +1,12 @@
 ---
 title: Migrating to v10
-description: Upgrade a project created from v9 of the starter to v10 (Bun, Expo SDK 57, React Native 0.86)
+description: Upgrade a project created from v9 of the starter to v10 (Bun, Expo SDK 58, React Native 0.88)
 head:
   - tag: title
     content: Migrating to v10 | React Native / Expo Starter
 ---
 
-v10 moves the starter from pnpm to Bun and from Expo SDK 54 to SDK 57 (React Native 0.86, React 19.2). This guide lists every change that affects an existing project, in the order we recommend applying them.
+v10 moves the starter from pnpm to Bun and from Expo SDK 54 to SDK 58 (React Native 0.88, React 19.3). This guide lists every change that affects an existing project, in the order we recommend applying them.
 
 Work on a new branch and commit after each step, so you can run the checks and find problems early.
 
@@ -18,7 +18,7 @@ New projects created with `create-obytes-app` after the v10 release already incl
 
 - Install [Bun](https://bun.sh/docs/installation) and Node.js 24 LTS. Node is still required, because Expo CLI and Metro run on it.
 - For iOS builds, use Xcode 26.4 or newer. SDK 56 raised the minimum iOS version to 16.4.
-- Read the official Expo changelogs for [SDK 55](https://expo.dev/changelog/sdk-55), [SDK 56](https://expo.dev/changelog/sdk-56) and [SDK 57](https://expo.dev/changelog/sdk-57) if your app uses Expo modules the starter does not include.
+- Read the official Expo changelogs for [SDK 55](https://expo.dev/changelog/sdk-55), [SDK 56](https://expo.dev/changelog/sdk-56), [SDK 57](https://expo.dev/changelog/sdk-57) and [SDK 58](https://expo.dev/changelog/sdk-58) if your app uses Expo modules the starter does not include.
 
 ## 1. Switch from pnpm to Bun
 
@@ -38,10 +38,10 @@ linker = "hoisted"
 Run tests with `bun run test`. Plain `bun test` starts Bun's own test runner instead of Jest.
 :::
 
-## 2. Upgrade to Expo SDK 57
+## 2. Upgrade to Expo SDK 58
 
 ```bash
-bunx expo install expo@^57.0.0 --fix
+bunx expo install expo@^58.0.0 --fix
 bunx expo install --fix
 ```
 
@@ -57,7 +57,17 @@ Since SDK 56, `expo-router` no longer depends on React Navigation packages direc
 bunx expo-codemod sdk-56-expo-router-react-navigation-replace src
 ```
 
-It rewrites imports such as `ThemeProvider`, `useIsFocused` and `NavigationContainer` from `@react-navigation/native` to `expo-router/react-navigation`.
+It rewrites imports such as `ThemeProvider` and `useIsFocused` from `@react-navigation/native` to `expo-router/react-navigation`.
+
+SDK 58 also changes Expo Router itself. These changes affect the starter:
+
+- `NavigationContainer` is no longer exported. The starter only used it in `src/lib/test-utils.tsx`, where you can remove it. To test a component that needs navigation, use `renderRouter` from `expo-router/testing-library`.
+- In `src/app/_layout.tsx`, rename `initialRouteName` to `anchor` in `unstable_settings`.
+- On iOS 26 and newer, stack headers are transparent by default, so content starts underneath them. The starter keeps opaque headers with `<Stack screenOptions={{ headerTransparent: false }}>`.
+- In `src/app/+html.tsx`, call `useServerDocumentContext()` from `expo-router/html` and render its `headNodes` and `bodyNodes`. Without `bodyNodes`, the page never becomes interactive.
+- Tabs only show the screens declared in the layout.
+
+See the [Expo Router migration guide](https://docs.expo.dev/router/migrate/sdk-57-to-58/) for the full list.
 
 ## 4. Update the app config
 
@@ -66,19 +76,9 @@ In `app.config.ts`:
 - Remove `newArchEnabled`. SDK 55 removed the legacy architecture, so the option no longer exists.
 - Remove the `react-native-edge-to-edge` plugin and uninstall the package. Edge-to-edge is built in since SDK 55.
 - Add the `expo-image` and `expo-status-bar` plugins.
-- If you build with Xcode 27, add scene support with `expo-build-properties`:
+- If you added `ios.enableSceneSupport` through `expo-build-properties` on SDK 57, remove it. SDK 58 always generates the scene life cycle that the iOS 27 SDK requires.
 
-```ts title="app.config.ts"
-[
-  'expo-build-properties',
-  {
-    ios: {
-      // Required for apps built with the iOS 27 SDK (Xcode 27+). Default from SDK 58.
-      enableSceneSupport: true,
-    },
-  },
-],
-```
+SDK 58 also turns on R8 code shrinking for Android release builds. Libraries that rely on reflection may need ProGuard keep rules, so test a release build and not only a debug one. To opt out, set `android.enableMinifyInReleaseBuilds` to `false` with `expo-build-properties`.
 
 Replace `SystemBars` from `react-native-edge-to-edge` with `StatusBar` from `expo-status-bar`. See `src/components/ui/focus-aware-status-bar.tsx` for an example.
 
@@ -109,9 +109,26 @@ const insets = useSafeAreaInsets();
 
 - Imports of the bare `env` module relied on `baseUrl`. Change them to `@env`, and point the `@env` alias in `babel.config.js` at `./env.ts`.
 - TypeScript 6 also type-checks side-effect imports such as `import '../global.css'`. Add a `css.d.ts` file containing `declare module '*.css';`.
-- Add `react-test-renderer` as a dev dependency, pinned to your React version, for React Native Testing Library.
+- React Native 0.88 uses its Strict TypeScript API. Component refs have their own types, so replace `View` and `TextInput` in ref types with `ViewInstance` and `TextInputInstance`. Deep imports from `react-native/Libraries/*` are type errors.
 
-## 6. Replace react-native-restart
+## 6. Update the tests
+
+React Native Testing Library 14 replaces `react-test-renderer` with `test-renderer`, and its rendering functions are async:
+
+```bash
+bun remove react-test-renderer
+bun add --dev @testing-library/react-native@^14.1.1 test-renderer@1.3.0
+```
+
+Add `await` to every `render`, `setup` and `fireEvent` call in your tests, and make `setup` in `src/lib/test-utils.tsx` async:
+
+```tsx
+const { user } = await setup(<LoginForm />);
+```
+
+The [official migration guide](https://oss.callstack.com/react-native-testing-library/docs/start/migration-v14) lists the removed APIs and provides codemods.
+
+## 7. Replace react-native-restart
 
 Expo ships `reloadAppAsync`, which reloads the app in both debug and release builds. Uninstall `react-native-restart` and replace both `RNRestart.restart()` and `DevSettings.reload()`:
 
@@ -121,13 +138,13 @@ import { reloadAppAsync } from 'expo';
 reloadAppAsync('Language changed');
 ```
 
-## 7. Optional: adopt the new v10 features
+## 8. Optional: adopt the new v10 features
 
-- **React Compiler**: run `bunx expo install babel-plugin-react-compiler` and set `experiments.reactCompiler: true` in `app.config.ts`. You can then remove `eslint-plugin-react-compiler`, because `eslint-plugin-react-hooks` v7 includes its rules. See [React Compiler](/guides/react-compiler/).
+- **React Compiler**: run `bunx expo install babel-plugin-react-compiler` and set `experiments.reactCompiler: true` in `app.config.ts`. You can then remove `eslint-plugin-react-compiler`, because `eslint-plugin-react-hooks` v7 includes its rules. Before you enable it, replace every `useStore.use.name()` call with `useStore(state => state.name)` and remove the `createSelectors` helper from `src/lib/utils.ts`. The compiler does not recognize the old form as a hook, so it can crash the app. See [React Compiler](/guides/react-compiler/).
 - **Nitro Fetch**: run Axios on a native HTTP stack in release builds. See [Native Networking with Nitro Fetch](/guides/nitro-fetch/).
 - **Argent**: let AI assistants drive simulators and emulators. See [AI Device Control](/recipes/argent-setup/).
 
-## 8. Regenerate native projects and verify
+## 9. Regenerate native projects and verify
 
 ```bash
 rm -rf ios android

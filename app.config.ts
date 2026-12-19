@@ -116,14 +116,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['app-icon-badge', appIconBadgeConfig],
     'expo-image',
     'expo-status-bar',
-    [
-      'expo-build-properties',
-      {
-        ios: {
-          enableSceneSupport: true,
-        },
-      },
-    ],
   ],
   extra: {
     eas: {

@@ -2,7 +2,7 @@
 
 ## What: Technology Stack
 
-- **Expo SDK 57** with React Native 0.86 and React 19.2 - Managed React Native development
+- **Expo SDK 58** with React Native 0.88 and React 19.3 - Managed React Native development
 - **TypeScript** - Strict type safety throughout
 - **Expo Router** - File-based routing (like Next.js). Import navigation APIs from `expo-router` or `expo-router/react-navigation`, never from `@react-navigation/*`
 - **TailwindCSS** via Uniwind - Utility-first styling for React Native
