@@ -41,7 +41,7 @@ When creating this starter kit, we had several guiding principles in mind::
 - 🚫 Lint-staged: Run Eslint and TypeScript checks on Git staged files to maintain code quality.
 - 🗂 VSCode recommended extensions, settings, and snippets for an enhanced developer experience.
 - ☂️ Pre-installed [Expo Router](https://docs.expo.dev/router/introduction/) with examples for comprehensive app navigation.
-- 📐 Native tabs and layouts that adapt to iPhone Duo, other foldables and tablets.
+- 📐 Native tabs and layouts that adapt to iPhone Duo and tablets.
 - 💫 Auth flow implementation using [Zustand](https://github.com/pmndrs/zustand) for state management and [react-native-mmkv](https://github.com/mrousavy/react-native-mmkv) for secure data storage.
 - 🛠 10+ [Github Actions](https://github.com/features/actions) workflows for building, releasing, testing, and distributing your app.
 - 🔥 [React Query](https://react-query.tanstack.com/) and [axios](https://github.com/axios/axios) for efficient data fetching and state management, running on the native [Nitro Fetch](https://github.com/margelo/react-native-nitro-fetch) HTTP stack in release builds.
