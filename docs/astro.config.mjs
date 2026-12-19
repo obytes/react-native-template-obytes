@@ -186,6 +186,11 @@ export default defineConfig({
               link: '/recipes/argent-setup/',
               badge: 'new',
             },
+            {
+              label: 'Custom Tab Bar',
+              link: '/recipes/custom-tab-bar/',
+              badge: 'new',
+            },
           ],
         },
         {

@@ -26,6 +26,8 @@ Native tabs do not render a header. To give a tab a header, put its screens in a
 
 <CodeBlock file="src/app/(app)/(feed)/_layout.tsx" />
 
+If your design needs a tab bar that native tabs cannot draw, follow the [Custom Tab Bar](/recipes/custom-tab-bar/) recipe.
+
 :::note
 Since Expo SDK 56, `expo-router` no longer depends on React Navigation packages directly. Import navigation APIs such as `useIsFocused`, `ThemeProvider` or `DefaultTheme` from `expo-router` or `expo-router/react-navigation`, never from `@react-navigation/*`.
 :::
