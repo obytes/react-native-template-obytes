@@ -8,6 +8,7 @@ import {
   View,
 } from '@/components/ui';
 import { useIsFirstTime } from '@/lib/hooks';
+import { translate } from '@/lib/i18n';
 import { Cover } from './components/cover';
 
 export function OnboardingScreen() {
@@ -23,40 +24,34 @@ export function OnboardingScreen() {
       <View className="items-center md:basis-1/2">
         <View className="justify-end">
           <Text
+            tx="onboarding.title"
             className="my-3 text-center text-5xl font-bold"
-          >
-            Obytes Starter
-          </Text>
+          />
           <Text
+            tx="onboarding.subtitle"
             className="mb-2 text-center text-lg text-gray-600"
-          >
-            The right way to build your mobile app
-          </Text>
+          />
 
           <Text
+            tx="onboarding.production_ready"
             className="my-1 pt-6 text-left text-lg"
-          >
-            🚀 Production-ready
-          </Text>
+          />
           <Text
+            tx="onboarding.developer_experience"
             className="my-1 text-left text-lg"
-          >
-            🥷 Developer experience + Productivity
-          </Text>
+          />
           <Text
+            tx="onboarding.minimal_code"
             className="my-1 text-left text-lg"
-          >
-            🧩 Minimal code and dependencies
-          </Text>
+          />
           <Text
+            tx="onboarding.maintained_libraries"
             className="my-1 text-left text-lg"
-          >
-            💪 well maintained third-party libraries
-          </Text>
+          />
         </View>
         <View className="mt-6">
           <Button
-            label="Let's Get Started "
+            label={translate('onboarding.get_started')}
             onPress={() => {
               setIsFirstTime(false);
               router.replace('/login');

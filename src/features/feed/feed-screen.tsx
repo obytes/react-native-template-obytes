@@ -18,7 +18,7 @@ export function FeedScreen() {
   if (isError) {
     return (
       <View>
-        <Text>Error Loading data</Text>
+        <Text tx="feed.load_error" />
       </View>
     );
   }

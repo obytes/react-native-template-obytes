@@ -8,12 +8,13 @@ import {
   Text,
   View,
 } from '@/components/ui';
+import { translate } from '@/lib/i18n';
 import { usePost } from './api';
 
 export function PostDetailScreen() {
   const screenOptions = {
-    title: 'Post',
-    headerBackTitle: 'Feed',
+    title: translate('feed.post'),
+    headerBackTitle: translate('feed.title'),
   };
   const local = useLocalSearchParams<{ id: string }>();
 
@@ -35,7 +36,7 @@ export function PostDetailScreen() {
       <View className="flex-1 justify-center p-3">
         <Stack.Screen options={screenOptions} />
         <FocusAwareStatusBar />
-        <Text className="text-center">Error loading post</Text>
+        <Text tx="feed.post_error" className="text-center" />
       </View>
     );
   }

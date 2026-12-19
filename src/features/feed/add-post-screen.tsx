@@ -12,11 +12,12 @@ import {
   showErrorMessage,
 } from '@/components/ui';
 import { getFieldError } from '@/components/ui/form-utils';
+import { translate } from '@/lib/i18n';
 import { useAddPost } from './api';
 
 const schema = z.object({
-  title: z.string().min(10),
-  body: z.string().min(120),
+  title: z.string().min(10, translate('add_post.title_min')),
+  body: z.string().min(120, translate('add_post.content_min')),
 });
 
 export function AddPostScreen() {
@@ -38,14 +39,14 @@ export function AddPostScreen() {
         {
           onSuccess: () => {
             showMessage({
-              message: 'Post added successfully',
+              message: translate('add_post.success'),
               type: 'success',
             });
             // here you can navigate to the post list and refresh the list data
             // queryClient.invalidateQueries(usePosts.getKey());
           },
           onError: () => {
-            showErrorMessage('Error adding post');
+            showErrorMessage(translate('add_post.error'));
           },
         },
       );
@@ -56,8 +57,8 @@ export function AddPostScreen() {
     <>
       <Stack.Screen
         options={{
-          title: 'Add Post',
-          headerBackTitle: 'Feed',
+          title: translate('add_post.title'),
+          headerBackTitle: translate('feed.title'),
         }}
       />
       <ScreenContent className="p-4">
@@ -65,7 +66,7 @@ export function AddPostScreen() {
           name="title"
           children={field => (
             <Input
-              label="Title"
+              label={translate('add_post.title_label')}
               testID="title"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -78,7 +79,7 @@ export function AddPostScreen() {
           name="body"
           children={field => (
             <Input
-              label="Content"
+              label={translate('add_post.content_label')}
               multiline
               testID="body-input"
               value={field.state.value}
@@ -92,7 +93,7 @@ export function AddPostScreen() {
           selector={state => [state.isSubmitting]}
           children={([isSubmitting]) => (
             <Button
-              label="Add Post"
+              label={translate('add_post.submit')}
               loading={isPending || isSubmitting}
               onPress={form.handleSubmit}
               testID="add-post-button"

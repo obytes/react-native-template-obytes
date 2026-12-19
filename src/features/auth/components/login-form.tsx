@@ -6,21 +6,22 @@ import * as z from 'zod';
 
 import { Button, Input, ScreenContent, Text, View } from '@/components/ui';
 import { getFieldError } from '@/components/ui/form-utils';
+import { translate } from '@/lib/i18n';
 
 const schema = z.object({
   name: z.string().optional(),
   email: z
     .string({
-      message: 'Email is required',
+      message: translate('login.email_required'),
     })
-    .min(1, 'Email is required')
-    .email('Invalid email format'),
+    .min(1, translate('login.email_required'))
+    .email(translate('login.email_invalid')),
   password: z
     .string({
-      message: 'Password is required',
+      message: translate('login.password_required'),
     })
-    .min(1, 'Password is required')
-    .min(6, 'Password must be at least 6 characters'),
+    .min(1, translate('login.password_required'))
+    .min(6, translate('login.password_min')),
 });
 
 export type FormType = z.infer<typeof schema>;
@@ -56,16 +57,14 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
         <View className="items-center justify-center">
           <Text
             testID="form-title"
+            tx="login.title"
             className="pb-6 text-center text-4xl font-bold"
-          >
-            Sign In
-          </Text>
+          />
 
           <Text
+            tx="login.description"
             className="mb-6 max-w-xs text-center text-gray-500"
-          >
-            Welcome! 👋 This is a demo login screen! Feel free to use any email and password to sign in and try it out.
-          </Text>
+          />
         </View>
 
         <form.Field
@@ -73,7 +72,7 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
           children={field => (
             <Input
               testID="name"
-              label="Name"
+              label={translate('login.name')}
               value={field.state.value}
               onBlur={field.handleBlur}
               onChangeText={field.handleChange}
@@ -87,7 +86,7 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
           children={field => (
             <Input
               testID="email-input"
-              label="Email"
+              label={translate('login.email')}
               value={field.state.value}
               onBlur={field.handleBlur}
               onChangeText={field.handleChange}
@@ -101,7 +100,7 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
           children={field => (
             <Input
               testID="password-input"
-              label="Password"
+              label={translate('login.password')}
               placeholder="***"
               secureTextEntry={true}
               value={field.state.value}
@@ -117,7 +116,7 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
           children={([isSubmitting]) => (
             <Button
               testID="login-button"
-              label="Login"
+              label={translate('login.submit')}
               onPress={form.handleSubmit}
               loading={isSubmitting}
             />

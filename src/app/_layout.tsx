@@ -1,11 +1,12 @@
 import type { ViewProps } from 'react-native';
+import type { EdgeInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { I18nManager, StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -60,6 +61,16 @@ export default function RootLayout() {
   );
 }
 
+// React Native swaps left and right padding in RTL. Insets are physical screen edges,
+// so swap them first to keep the padding on the correct side.
+function updateUniwindInsets(insets: EdgeInsets) {
+  Uniwind.updateInsets(
+    I18nManager.isRTL
+      ? { ...insets, left: insets.right, right: insets.left }
+      : insets,
+  );
+}
+
 function Providers({
   children,
   onLayout,
@@ -79,7 +90,7 @@ function Providers({
     >
       <KeyboardProvider>
         {/* Gives Uniwind the real insets, so classes like `px-safe` work. */}
-        <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
+        <SafeAreaListener onChange={({ insets }) => updateUniwindInsets(insets)}>
           <ThemeProvider value={theme}>
             <APIProvider>
               <BottomSheetModalProvider>
