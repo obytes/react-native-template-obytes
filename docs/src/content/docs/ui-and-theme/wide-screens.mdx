@@ -24,7 +24,7 @@ The starter's screens adapt to iPhone Duo, other foldables and tablets. Two thin
 | Screen | Behavior on wide screens |
 | --- | --- |
 | Feed | Two columns |
-| Onboarding | Cover and text side by side |
+| Onboarding | Cover and text side by side in landscape, stacked in portrait |
 | Login, settings, post, add post | Content centered at a readable width |
 | Tabs | iOS moves the [native tabs](/guides/navigation/) to the side on iPhone Duo |
 
@@ -52,12 +52,14 @@ Do not use it for lists that should fill the screen, like the feed. Use `px-safe
 
 ## Change the layout by width
 
-For styles, use Tailwind breakpoints. They update when the device folds or unfolds:
+For styles, use Tailwind breakpoints. They update when the device folds, unfolds or rotates.
+
+To put two halves side by side, add `landscape:` to the breakpoint. A tablet in portrait is also wider than `md:`, but it is tall, so stacked content fills it better:
 
 ```tsx
-<View className="flex-1 md:flex-row">
-  <View className="flex-1 md:basis-1/2">{/* first half */}</View>
-  <View className="md:basis-1/2">{/* second half */}</View>
+<View className="flex-1 md:landscape:flex-row">
+  <View className="flex-1 md:landscape:basis-1/2">{/* first half */}</View>
+  <View className="md:landscape:basis-1/2">{/* second half */}</View>
 </View>
 ```
 
@@ -103,6 +105,8 @@ Check each new screen:
 2. While folding and unfolding with the screen open, so you see the layout switch.
 3. With the keyboard open, if the screen has inputs.
 4. In Arabic, because the status bar stays on the same side while your layout mirrors.
+
+Check on a tablet too, in portrait and landscape.
 
 :::note
 Known issue: in Arabic on iPhone Duo, the back arrow points left instead of right when the status bar is on the side.
