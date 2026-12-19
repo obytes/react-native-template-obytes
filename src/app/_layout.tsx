@@ -9,7 +9,8 @@ import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaListener, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Uniwind } from 'uniwind';
 import { useThemeConfig } from '@/components/ui/use-theme-config';
 import { hydrateAuth } from '@/features/auth/use-auth-store';
 
@@ -77,14 +78,17 @@ function Providers({
       className={theme.dark ? `dark` : undefined}
     >
       <KeyboardProvider>
-        <ThemeProvider value={theme}>
-          <APIProvider>
-            <BottomSheetModalProvider>
-              {children}
-              <FlashMessage position="top" statusBarHeight={insets.top} />
-            </BottomSheetModalProvider>
-          </APIProvider>
-        </ThemeProvider>
+        {/* Gives Uniwind the real insets, so classes like `px-safe` work. */}
+        <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
+          <ThemeProvider value={theme}>
+            <APIProvider>
+              <BottomSheetModalProvider>
+                {children}
+                <FlashMessage position="top" statusBarHeight={insets.top} />
+              </BottomSheetModalProvider>
+            </APIProvider>
+          </ThemeProvider>
+        </SafeAreaListener>
       </KeyboardProvider>
     </GestureHandlerRootView>
   );

@@ -4,6 +4,7 @@ import { useUniwind } from 'uniwind';
 import {
   colors,
   FocusAwareStatusBar,
+  ScreenContent,
   ScrollView,
   Text,
   View,
@@ -26,7 +27,7 @@ export function SettingsScreen() {
       <FocusAwareStatusBar />
 
       <ScrollView>
-        <View className="flex-1 px-4 pt-16">
+        <ScreenContent className="px-4 pt-16">
           <Text className="text-xl font-bold">
             {translate('settings.title')}
           </Text>
@@ -84,7 +85,7 @@ export function SettingsScreen() {
               <SettingsItem text="settings.logout" onPress={signOut} />
             </SettingsContainer>
           </View>
-        </View>
+        </ScreenContent>
       </ScrollView>
     </>
   );

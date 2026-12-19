@@ -1,10 +1,10 @@
 import { useForm } from '@tanstack/react-form';
 
 import * as React from 'react';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import * as z from 'zod';
 
-import { Button, Input, Text, View } from '@/components/ui';
+import { Button, Input, ScreenContent, Text, View } from '@/components/ui';
 import { getFieldError } from '@/components/ui/form-utils';
 
 const schema = z.object({
@@ -46,12 +46,13 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
   });
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior="padding"
-      keyboardVerticalOffset={10}
+    <KeyboardAwareScrollView
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+      // Keeps the login button visible below the focused input.
+      bottomOffset={80}
     >
-      <View className="flex-1 justify-center p-4">
+      <ScreenContent className="justify-center p-4">
         <View className="items-center justify-center">
           <Text
             testID="form-title"
@@ -60,9 +61,10 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
             Sign In
           </Text>
 
-          <Text className="mb-6 max-w-xs text-center text-gray-500">
-            Welcome! 👋 This is a demo login screen! Feel free to use any email
-            and password to sign in and try it out.
+          <Text
+            className="mb-6 max-w-xs text-center text-gray-500"
+          >
+            Welcome! 👋 This is a demo login screen! Feel free to use any email and password to sign in and try it out.
           </Text>
         </View>
 
@@ -121,7 +123,7 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
             />
           )}
         />
-      </View>
-    </KeyboardAvoidingView>
+      </ScreenContent>
+    </KeyboardAwareScrollView>
   );
 }

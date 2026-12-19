@@ -4,12 +4,17 @@ import * as React from 'react';
 import {
   ActivityIndicator,
   FocusAwareStatusBar,
+  ScreenContent,
   Text,
   View,
 } from '@/components/ui';
 import { usePost } from './api';
 
 export function PostDetailScreen() {
+  const screenOptions = {
+    title: 'Post',
+    headerBackTitle: 'Feed',
+  };
   const local = useLocalSearchParams<{ id: string }>();
 
   const { data, isPending, isError } = usePost({
@@ -19,7 +24,7 @@ export function PostDetailScreen() {
   if (isPending) {
     return (
       <View className="flex-1 justify-center p-3">
-        <Stack.Screen options={{ title: 'Post', headerBackTitle: 'Feed' }} />
+        <Stack.Screen options={screenOptions} />
         <FocusAwareStatusBar />
         <ActivityIndicator />
       </View>
@@ -28,7 +33,7 @@ export function PostDetailScreen() {
   if (isError) {
     return (
       <View className="flex-1 justify-center p-3">
-        <Stack.Screen options={{ title: 'Post', headerBackTitle: 'Feed' }} />
+        <Stack.Screen options={screenOptions} />
         <FocusAwareStatusBar />
         <Text className="text-center">Error loading post</Text>
       </View>
@@ -36,14 +41,14 @@ export function PostDetailScreen() {
   }
 
   return (
-    <View className="flex-1 p-3">
-      <Stack.Screen options={{ title: 'Post', headerBackTitle: 'Feed' }} />
+    <ScreenContent className="p-3">
+      <Stack.Screen options={screenOptions} />
       <FocusAwareStatusBar />
       <Text className="text-xl">{data.title}</Text>
       <Text>
         {data.body}
         {' '}
       </Text>
-    </View>
+    </ScreenContent>
   );
 }
