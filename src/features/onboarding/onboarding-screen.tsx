@@ -15,13 +15,13 @@ export function OnboardingScreen() {
   const [_, setIsFirstTime] = useIsFirstTime();
   const router = useRouter();
   return (
-    // Wide screens (tablets, unfolded foldables) show the cover and the text side by side.
-    <View className="flex h-full items-center justify-center p-safe-or-4 md:flex-row">
+    // Wide screens in landscape show the cover and the text side by side. In portrait they stack.
+    <View className="flex h-full items-center justify-center p-safe-or-4 md:landscape:flex-row">
       <FocusAwareStatusBar />
-      <View className="w-full flex-1 md:h-full md:basis-1/2">
+      <View className="w-full flex-1 md:landscape:h-full md:landscape:basis-1/2">
         <Cover />
       </View>
-      <View className="items-center md:basis-1/2">
+      <View className="items-center md:landscape:basis-1/2">
         <View className="justify-end">
           <Text
             tx="onboarding.title"
