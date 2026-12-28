@@ -1,6 +1,6 @@
 {
   "name": "obytesapp",
-  "version": "9.0.0",
+  "version": "10.0.0",
   "private": true,
   "packageManager": "bun@1.3.14",
   "repository": {
