@@ -2,7 +2,6 @@ import type { TokenType } from '@/lib/auth/utils';
 
 import { create } from 'zustand';
 import { getToken, removeToken, setToken } from '@/lib/auth/utils';
-import { createSelectors } from '@/lib/utils';
 
 type AuthState = {
   token: TokenType | null;
@@ -12,7 +11,7 @@ type AuthState = {
   hydrate: () => void;
 };
 
-const _useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'idle',
   token: null,
   signIn: (token) => {
@@ -42,8 +41,6 @@ const _useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-export const useAuthStore = createSelectors(_useAuthStore);
-
-export const signOut = () => _useAuthStore.getState().signOut();
-export const signIn = (token: TokenType) => _useAuthStore.getState().signIn(token);
-export const hydrateAuth = () => _useAuthStore.getState().hydrate();
+export const signOut = () => useAuthStore.getState().signOut();
+export const signIn = (token: TokenType) => useAuthStore.getState().signIn(token);
+export const hydrateAuth = () => useAuthStore.getState().hydrate();

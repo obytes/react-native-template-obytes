@@ -2,8 +2,14 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
+/* Side-by-side layouts: a landscape window from 700px (tablets and unfolded foldables in landscape). */
+@custom-variant panes (@media (width >= 700px) and (orientation: landscape));
+
 /* Define your theme in CSS (replaces tailwind.config.js) */
 @theme {
+  /* Wide windows: tablets and unfolded foldables. Keep in sync with use-is-wide-screen.tsx */
+  --breakpoint-wide: 600px;
+
   /* Font families */
   --font-family-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 

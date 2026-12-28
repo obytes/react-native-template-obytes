@@ -1,0 +1,264 @@
+---
+title: Custom Tab Bar
+description: How to replace the native tabs with your own tab bar, and keep it working on iPhone Duo, tablets and in Arabic
+head:
+  - tag: title
+    content: Custom Tab Bar | React Native / Expo Starter
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+The starter uses [native tabs](/guides/navigation/), so iOS and Android draw the tab bar for you. This recipe shows how to replace it with a floating tab bar that you draw yourself. The starter does not include this code, so copy it into your project.
+
+## Do you need one?
+
+Stay on native tabs unless your design needs something they cannot do, such as a custom shape, a center button or your own animations. With a custom tab bar, you take care of these yourself:
+
+| | Native tabs | Custom tab bar |
+| --- | --- | --- |
+| Look | Follows the system, including Liquid Glass | Anything you can build |
+| iPhone Duo | iOS moves the tabs to the side | You place the bar |
+| Space below the content | Automatic on iOS for scroll views | You add it to each tab screen |
+| Accessibility | Built in | You set the roles and labels |
+
+## How the bar adapts
+
+The bar in this recipe has two shapes:
+
+| Device | Shape |
+| --- | --- |
+| Phones | Floating row above the bottom of the screen |
+| Tablets, and iPhone Duo unfolded in portrait | The same row, centered with a limited width |
+| iPhone Duo folded, or unfolded in landscape | Column on the side, under the status bar |
+
+In Arabic, the row is mirrored. The column stays where it is, because the status bar does not move either.
+
+## Build the tab bar
+
+<Steps>
+
+1. Create a hook that decides where the bar goes and how much space it covers. The bar and all the tab screens share it, so they always agree:
+
+   ```tsx title='src/lib/hooks/use-tab-bar-layout.tsx'
+   import { useVerticalBarEdgeIOS } from 'expo-status-bar';
+   import { I18nManager } from 'react-native';
+   import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+   export const TAB_BAR_SIZE = 64;
+   const TAB_BAR_GAP = 12;
+
+   export function useTabBarLayout() {
+     const insets = useSafeAreaInsets();
+     // Not null when iOS puts the status bar on the side of the screen, like on iPhone Duo.
+     const isVertical = useVerticalBarEdgeIOS() !== null;
+
+     if (!isVertical) {
+       const bottom = Math.max(insets.bottom, TAB_BAR_GAP);
+       return {
+         isVertical,
+         barPosition: { bottom, left: insets.left + TAB_BAR_GAP, right: insets.right + TAB_BAR_GAP },
+         contentPaddingBottom: bottom + TAB_BAR_SIZE + TAB_BAR_GAP,
+       };
+     }
+
+     // Center the column in the space next to the content.
+     const isOnRight = insets.right > insets.left;
+     const offset = Math.max(0, (Math.max(insets.left, insets.right) - TAB_BAR_SIZE) / 2);
+     // The side bar does not move in right-to-left languages, but React Native swaps `left` and `right`.
+     const side = isOnRight === I18nManager.isRTL ? 'left' : 'right';
+
+     return {
+       isVertical,
+       barPosition: { bottom: insets.bottom + TAB_BAR_GAP, [side]: offset },
+       contentPaddingBottom: insets.bottom + TAB_BAR_GAP,
+     };
+   }
+   ```
+
+   `useVerticalBarEdgeIOS` tells you when iOS puts the status bar on the side of the screen, and updates when the device folds or rotates. It returns `null` on every other device, so you do not need to check for a device model.
+
+   Export it from `src/lib/hooks/index.tsx`:
+
+   ```tsx title='src/lib/hooks/index.tsx'
+   export * from './use-tab-bar-layout';
+   ```
+
+2. Create the tab bar:
+
+   ```tsx title='src/components/tab-bar.tsx'
+   import type { BottomTabBarProps } from 'expo-router/js-tabs';
+   import * as React from 'react';
+   import { Platform } from 'react-native';
+   import { twMerge } from 'tailwind-merge';
+
+   import { Pressable, Text, View } from '@/components/ui';
+   import colors from '@/components/ui/colors';
+   import { TAB_BAR_SIZE, useTabBarLayout } from '@/lib/hooks/use-tab-bar-layout';
+
+   export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+     const { isVertical, barPosition } = useTabBarLayout();
+
+     return (
+       // `box-none` lets touches next to the bar reach the screen behind it.
+       <View pointerEvents="box-none" className="absolute items-center" style={barPosition}>
+         <View
+           role="tablist"
+           className={twMerge(
+             'rounded-full border border-neutral-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800',
+             isVertical ? 'flex-col' : 'w-full max-w-md flex-row',
+           )}
+           style={isVertical ? { width: TAB_BAR_SIZE } : { height: TAB_BAR_SIZE }}
+         >
+           {state.routes.map((route, index) => {
+             const { options } = descriptors[route.key];
+             if (options.hidden)
+               return null;
+
+             const isFocused = state.index === index;
+             const label = options.title ?? route.name;
+             const color = isFocused ? colors.primary[600] : colors.neutral[500];
+
+             const onPress = () => {
+               // Nested stacks listen to this event to go back to their first screen.
+               const event = emitter.emit({
+                 type: 'tabPress',
+                 target: route.key,
+                 canPreventDefault: true,
+               });
+               if (!isFocused && !event.defaultPrevented)
+                 navigateToTab(route.key);
+             };
+
+             return (
+               <Pressable
+                 key={route.key}
+                 // iOS does not announce the `tab` role.
+                 role={Platform.OS === 'ios' ? 'button' : 'tab'}
+                 aria-selected={isFocused}
+                 aria-label={label}
+                 testID={options.tabBarButtonTestID}
+                 onPress={onPress}
+                 className={twMerge(
+                   'items-center justify-center gap-1 rounded-full',
+                   isVertical ? 'h-14 w-full' : 'flex-1',
+                   isFocused && 'bg-primary-50 dark:bg-neutral-700',
+                 )}
+               >
+                 {options.tabBarIcon?.({ focused: isFocused, color, size: 22 })}
+                 {/* The column is too narrow for long labels. Screen readers still read them. */}
+                 {!isVertical && (
+                   <Text numberOfLines={1} className="text-xs" style={{ color }}>
+                     {label}
+                   </Text>
+                 )}
+               </Pressable>
+             );
+           })}
+         </View>
+       </View>
+     );
+   }
+   ```
+
+3. Use it in the tabs layout. `Tabs` from `expo-router/js-tabs` replaces `NativeTabs`:
+
+   ```tsx title='src/app/(app)/_layout.tsx'
+   import { Redirect } from 'expo-router';
+   import { Tabs } from 'expo-router/js-tabs';
+   import { SymbolView } from 'expo-symbols';
+   import * as React from 'react';
+
+   import { TabBar } from '@/components/tab-bar';
+   import { useAuthStore as useAuth } from '@/features/auth/use-auth-store';
+   import { useIsFirstTime } from '@/lib/hooks/use-is-first-time';
+   import { translate } from '@/lib/i18n';
+
+   export default function TabLayout() {
+     const status = useAuth(state => state.status);
+     const [isFirstTime] = useIsFirstTime();
+
+     if (isFirstTime) {
+       return <Redirect href="/onboarding" />;
+     }
+     if (status === 'signOut') {
+       return <Redirect href="/login" />;
+     }
+     return (
+       <Tabs tabBar={props => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+         <Tabs.Screen
+           name="(feed)"
+           options={{
+             title: translate('tabs.feed'),
+             tabBarButtonTestID: 'feed-tab',
+             tabBarIcon: ({ color, size }) => (
+               <SymbolView name={{ ios: 'doc.text.fill', android: 'article' }} tintColor={color} size={size} />
+             ),
+           }}
+         />
+         <Tabs.Screen
+           name="style"
+           options={{
+             title: translate('tabs.style'),
+             tabBarButtonTestID: 'style-tab',
+             tabBarIcon: ({ color, size }) => (
+               <SymbolView name={{ ios: 'circle.grid.2x2.fill', android: 'grid_view' }} tintColor={color} size={size} />
+             ),
+           }}
+         />
+         <Tabs.Screen
+           name="settings"
+           options={{
+             title: translate('tabs.settings'),
+             tabBarButtonTestID: 'settings-tab',
+             tabBarIcon: ({ color, size }) => (
+               <SymbolView name={{ ios: 'gearshape.fill', android: 'settings' }} tintColor={color} size={size} />
+             ),
+           }}
+         />
+       </Tabs>
+     );
+   }
+   ```
+
+</Steps>
+
+The Maestro flows select tabs by their label, so update `.maestro/app/tabs.yaml` if you rename the tabs. You do not need to rebuild the app, since everything here is already installed.
+
+## Update your tab screens
+
+The bar floats over the screens, so without extra space it hides the end of your content. Add `contentPaddingBottom` to every screen that has a tab.
+
+For a scroll view, like in `settings-screen.tsx` and `style-screen.tsx`:
+
+```tsx
+import { useTabBarLayout } from '@/lib/hooks';
+
+const { contentPaddingBottom } = useTabBarLayout();
+
+<ScrollView contentContainerStyle={{ paddingBottom: contentPaddingBottom }}>
+```
+
+For a list, like in `feed-screen.tsx`:
+
+```tsx
+<FlashList
+  contentContainerStyle={{ paddingBottom: contentPaddingBottom }}
+  /* ... */
+/>
+```
+
+Use the same value as the `bottom` position of a floating button, so it sits above the bar.
+
+Screens that open on top of the tabs, like a post, do not show the bar and do not need the extra space.
+
+The sides need nothing new. `ScreenContent` and `px-safe` already keep content clear of the column on iPhone Duo. See [iPhone Duo & Wide Screens](/ui-and-theme/wide-screens/).
+
+## Check each tab screen
+
+1. Scroll to the end: the last item is fully visible above the bar.
+2. Open it on iPhone Duo folded, and unfolded in both orientations. Fold and unfold it while the screen is open.
+3. Open it on a tablet, in portrait and landscape.
+4. Switch to Arabic: the row is mirrored, and the column stays on the side of the status bar.
+5. Switch to the dark theme.
+6. If the screen has inputs, open the keyboard and check that you can still reach them.
+7. Turn on VoiceOver or TalkBack: each tab reads its name and whether it is selected.

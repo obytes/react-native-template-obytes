@@ -3,7 +3,6 @@ import type { RenderOptions } from '@testing-library/react-native';
 
 import type { ReactElement } from 'react';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { NavigationContainer } from '@react-navigation/native';
 import { render, userEvent } from '@testing-library/react-native';
 import * as React from 'react';
 import '@shopify/flash-list/jestSetup';
@@ -11,7 +10,7 @@ import '@shopify/flash-list/jestSetup';
 function createAppWrapper() {
   return ({ children }: { children: React.ReactNode }) => (
     <BottomSheetModalProvider>
-      <NavigationContainer>{children}</NavigationContainer>
+      {children}
     </BottomSheetModalProvider>
   );
 }
@@ -22,11 +21,11 @@ function customRender(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>
 }
 
 // use this if you want to test user events
-export function setup(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
+export async function setup(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
   const Wrapper = createAppWrapper();
   return {
     user: userEvent.setup(),
-    ...render(ui, { wrapper: Wrapper, ...options }),
+    ...(await render(ui, { wrapper: Wrapper, ...options })),
   };
 }
 
